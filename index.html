@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>After Action — TV1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- Gilroy Light (300) e Gilroy ExtraBold (800) — versões gratuitas oficiais do tipógrafo Radomir Tinkov -->
+<link href="https://cdn.jsdelivr.net/gh/repalash/gilroy-free-webfont@fonts/Gilroy-Light.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/repalash/gilroy-free-webfont@fonts/Gilroy-Extrabold.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital@1&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0a0a0a;
+    --white:#ffffff;
+    --ghost:#d6d6d6;
+    --gray-mid:#6f6f6f;
+    --gray-soft:#9b9b9b;
+    --line:#e4e4e4;
+    --line-strong:#0a0a0a;
+    --manter:#2f7a4f;
+    --observacao:#c98a1c;
+    --bloquear:#b3271e;
+
+    --display:'Gilroy',sans-serif;
+    --accent-serif:'Fraunces',serif;
+    --body:'Gilroy',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--white);
+    color:var(--black);
+    font-family:var(--body);
+    font-weight:300;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--black);color:var(--white);}
+  a{color:inherit;}
+
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px;}
+  @media (max-width:600px){.wrap{padding:0 16px;}}
+
+  /* ---------------- Top mark ---------------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:28px 0 18px;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--display);
+    font-weight:800;
+    font-size:22px;
+    letter-spacing:.01em;
+  }
+  .logo .bar{width:1px;height:20px;background:var(--black);}
+  .logo-img{height:22px;width:auto;display:block;}
+  .logo .tag{
+    font-family:var(--mono);
+    font-weight:500;
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--gray-mid);
+    text-transform:uppercase;
+  }
+  .config-toggle{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.06em;
+    color:var(--gray-mid);
+    background:none;
+    border:none;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .config-toggle:hover{color:var(--black);}
+
+  /* ---------------- Config panel ---------------- */
+  .config-panel{
+    display:none;
+    border:1px solid var(--line);
+    padding:16px 18px;
+    margin-bottom:18px;
+  }
+  .config-panel.open{display:block;}
+  .config-panel p{
+    font-size:12.5px;
+    color:var(--gray-mid);
+    margin:0 0 10px;
+    line-height:1.5;
+  }
+  .config-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .config-row input{
+    flex:1;
+    min-width:220px;
+    border:1px solid var(--line);
+    padding:9px 10px;
+    font-family:var(--mono);
+    font-size:12px;
+    outline:none;
+  }
+  .config-row input:focus-visible{border-color:var(--black);}
+  .config-row button{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    border:1px solid var(--black);
+    background:var(--black);
+    color:var(--white);
+    padding:0 16px;
+    cursor:pointer;
+  }
+  .config-status{
+    margin-top:8px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--gray-mid);
+  }
+
+  /* ---------------- Hero ---------------- */
+  .hero{position:relative;padding:10px 0 26px;overflow:hidden;}
+  .hero-ghost{
+    font-family:var(--display);
+    font-weight:800;
+    font-style:italic;
+    text-transform:uppercase;
+    font-size:clamp(48px,11vw,120px);
+    color:var(--ghost);
+    line-height:.9;
+    margin:0;
+    transform:skewX(-4deg);
+    user-select:none;
+  }
+  .hero-title{
+    font-family:var(--display);
+    font-weight:800;
+    font-style:italic;
+    text-transform:uppercase;
+    font-size:clamp(34px,7.5vw,64px);
+    line-height:.98;
+    margin:-.15em 0 0;
+    transform:skewX(-4deg);
+    color:var(--black);
+  }
+  .hero-title--upright{
+    font-style:normal;
+    transform:none;
+    margin-top:0;
+  }
+  .hero-tagline{
+    font-family:var(--mono);
+    font-weight:500;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--gray-mid);
+    margin:10px 0 0;
+  }
+  .hero-sub{
+    max-width:460px;
+    margin-top:18px;
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--gray-mid);
+  }
+  .hero-sub em{font-family:var(--accent-serif);font-style:italic;color:var(--black);}
+
+  /* ---------------- Meta fields (two-column) ---------------- */
+  .meta-section{
+    border-top:1px solid var(--line);
+    padding:22px 0;
+    display:grid;
+    grid-template-columns:180px 1fr;
+    gap:20px;
+  }
+  @media (max-width:640px){.meta-section{grid-template-columns:1fr;}}
+  .meta-caption{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gray-mid);
+    padding-top:6px;
+  }
+  .meta-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:16px 24px;
+  }
+  @media (max-width:640px){.meta-grid{grid-template-columns:1fr;}}
+  .field-line label{
+    display:block;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--gray-soft);
+    margin-bottom:6px;
+  }
+  .field-line input{
+    width:100%;
+    border:none;
+    border-bottom:1px solid var(--black);
+    padding:4px 0 8px;
+    font-family:var(--body);
+    font-size:15px;
+    color:var(--black);
+    outline:none;
+    background:transparent;
+  }
+  .field-line input::placeholder{color:var(--gray-soft);}
+  .field-line input:focus-visible{border-bottom:2px solid var(--black);}
+
+  /* ---------------- Black statement band ---------------- */
+  .statement{
+    background:var(--black);
+    color:var(--white);
+    padding:20px 0;
+    margin:0 -24px 0;
+  }
+  .statement-inner{
+    max-width:980px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  .statement h2{
+    font-family:var(--display);
+    font-weight:800;
+    font-style:italic;
+    text-transform:uppercase;
+    font-size:clamp(20px,3.4vw,30px);
+    letter-spacing:.01em;
+    margin:0;
+    transform:skewX(-3deg);
+  }
+  .statement-title--upright{
+    font-style:normal!important;
+    transform:none!important;
+  }
+  .statement p{
+    font-size:12.5px;
+    color:#c9c9c9;
+    margin:6px 0 0;
+    max-width:520px;
+  }
+
+  /* ---------------- Criteria ---------------- */
+  .criteria-section{padding:26px 0 6px;}
+  .channels{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:0;
+    border-top:1px solid var(--line);
+    border-left:1px solid var(--line);
+  }
+  @media (max-width:760px){.channels{grid-template-columns:repeat(3,1fr);}}
+  @media (max-width:420px){.channels{grid-template-columns:repeat(2,1fr);}}
+  .channel{
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:16px 10px 18px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+  .ch-weight{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--gray-soft);
+    margin-bottom:4px;
+  }
+  .ch-name{
+    font-family:var(--body);
+    font-weight:800;
+    font-size:12px;
+    line-height:1.25;
+    min-height:32px;
+    margin-bottom:14px;
+  }
+  .ch-value{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:22px;
+    margin-bottom:8px;
+  }
+  .fader-track{
+    position:relative;
+    height:140px;
+    width:100%;
+    margin:0 0 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .fader-track input[type=range]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:140px;
+    height:32px;
+    background:transparent;
+    transform:rotate(-90deg);
+    margin:0;
+  }
+  .fader-track::before{
+    content:"";
+    position:absolute;
+    top:0;bottom:0;left:50%;
+    width:2px;
+    margin-left:-1px;
+    background:var(--line);
+  }
+  input[type=range]::-webkit-slider-runnable-track{background:transparent;height:2px;}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:36px;height:16px;
+    background:var(--black);
+    border-radius:0;
+    margin-top:-7px;
+    cursor:pointer;
+  }
+  input[type=range]::-moz-range-track{background:transparent;height:2px;}
+  input[type=range]::-moz-range-thumb{
+    width:32px;height:16px;background:var(--black);border:none;border-radius:0;cursor:pointer;
+  }
+  .ch-caption{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--gray-mid);
+    min-height:26px;
+    line-height:1.3;
+  }
+
+  /* ---------------- Readout ---------------- */
+  .readout{
+    margin-top:0;
+    border-left:1px solid var(--line);
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:20px 20px;
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:16px;
+    align-items:center;
+  }
+  .meter-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--gray-mid);
+    margin-bottom:10px;
+  }
+  .meter-bar{
+    height:2px;
+    background:var(--line);
+    position:relative;
+  }
+  .meter-fill{
+    position:absolute;top:0;left:0;bottom:0;
+    width:0%;
+    background:var(--black);
+    transition:width .25s ease;
+  }
+  @media (prefers-reduced-motion:reduce){.meter-fill{transition:none;}}
+  .score-block{text-align:right;}
+  .score-num{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:38px;
+    line-height:1;
+  }
+  .decision-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:8px;
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+  .decision-dot{width:9px;height:9px;background:var(--gray-soft);}
+
+  .block-warning{
+    display:none;
+    margin-top:10px;
+    border:1px solid var(--bloquear);
+    color:var(--bloquear);
+    background:#fbeceb;
+    padding:10px 14px;
+    font-size:12.5px;
+    font-weight:600;
+    line-height:1.4;
+  }
+  .block-warning.show{display:block;}
+  .required-mark{color:var(--bloquear);}
+
+  /* ---------------- Comment ---------------- */
+  .fields{padding:24px 0 8px;}
+  .field label{
+    display:block;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--gray-mid);
+    margin-bottom:8px;
+  }
+  .field textarea{
+    width:100%;
+    min-height:80px;
+    resize:vertical;
+    border:none;
+    border-bottom:1px solid var(--black);
+    padding:6px 0 10px;
+    font-family:var(--body);
+    font-size:14.5px;
+    color:var(--black);
+    outline:none;
+    background:transparent;
+  }
+  .field textarea:focus-visible{border-bottom:2px solid var(--black);}
+
+  .submit-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:22px 0 44px;
+  }
+  .toast{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--manter);
+    opacity:0;
+    transition:opacity .2s ease;
+  }
+  .toast.show{opacity:1;}
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    font-weight:600;
+    padding:14px 26px;
+    border:1px solid var(--black);
+    background:var(--black);
+    color:var(--white);
+    cursor:pointer;
+    border-radius:0;
+  }
+  .btn:hover{background:var(--white);color:var(--black);}
+  .btn:focus-visible{outline:2px solid var(--black);outline-offset:3px;}
+  .btn:disabled{opacity:.5;cursor:default;}
+
+  .foot{
+    border-top:1px solid var(--line);
+    padding:26px 0 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .foot .logo{font-size:16px;}
+  .foot-note{
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--gray-soft);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="logo"><img src="data:image/png;base64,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" alt="tv1" class="logo-img"><span class="bar"></span><span class="tag">Ecossistema</span></div>
+    <button class="config-toggle" id="configToggle">⚙ integração Microsoft</button>
+  </div>
+
+  <div class="config-panel" id="configPanel">
+    <p>Cole aqui a URL do gatilho HTTP do seu fluxo no Power Automate. A partir disso, toda avaliação salva também será enviada para a planilha/lista da Microsoft configurada no fluxo. Essa URL fica salva para todos os avaliadores que usarem esta ficha.</p>
+    <div class="config-row">
+      <input type="text" id="flowUrlInput" placeholder="https://prod-00.westus.logic.azure.com/workflows/...">
+      <button id="saveFlowUrl">Salvar</button>
+    </div>
+    <div class="config-status" id="configStatus">Nenhuma integração configurada ainda — as avaliações ficam salvas apenas aqui.</div>
+  </div>
+
+  <div class="hero">
+    <h1 class="hero-title hero-title--upright">After Action</h1>
+    <p class="hero-tagline">Avaliação de freelancer</p>
+    <p class="hero-sub">Avalie a atuação do(a) freelancer no último projeto em que atuou, considerando seu desempenho, qualidade das entregas, colaboração e postura ao longo da execução.</p>
+  </div>
+
+  <div class="meta-section">
+    <div class="meta-caption">Identificação</div>
+    <div class="meta-grid">
+      <div class="field-line">
+        <label for="f-nome">Freelancer</label>
+        <input id="f-nome" type="text" placeholder="Nome ou razão social">
+      </div>
+      <div class="field-line">
+        <label for="f-funcao">Função</label>
+        <input id="f-funcao" type="text" placeholder="Ex.: Diretor de Cena">
+      </div>
+      <div class="field-line">
+        <label for="f-projeto">Projeto</label>
+        <input id="f-projeto" type="text" placeholder="Nome do projeto/cliente">
+      </div>
+      <div class="field-line">
+        <label for="f-avaliador">Avaliador</label>
+        <input id="f-avaliador" type="text" placeholder="Seu nome">
+      </div>
+      <div class="field-line">
+        <label for="f-data">Data</label>
+        <input id="f-data" type="date">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="statement">
+  <div class="statement-inner">
+    <h2 class="statement-title--upright">Project Check Out</h2>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="criteria-section">
+    <div class="channels" id="channels"></div>
+
+    <div class="readout">
+      <div>
+        <div class="meter-label">Nota final ponderada</div>
+        <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+      </div>
+      <div class="score-block">
+        <div class="score-num" id="scoreNum">—</div>
+        <span class="decision-badge"><span class="decision-dot" id="decisionDot"></span><span id="decisionLabel">Aguardando</span></span>
+      </div>
+    </div>
+
+    <div class="block-warning" id="blockWarning">
+      ⚠ Nota abaixo de 4,0 — este freelancer será <strong>bloqueado</strong> da nossa base.
+    </div>
+  </div>
+
+  <div class="fields">
+    <div class="field">
+      <label for="f-comentario">Observações <span class="required-mark">*</span></label>
+      <textarea id="f-comentario" required placeholder="Contexto, pontos fortes, pontos de atenção, recomendação para próximos projetos..."></textarea>
+    </div>
+  </div>
+
+  <div class="submit-row">
+    <span class="toast" id="toast">Avaliação salva ✓</span>
+    <button class="btn" id="submitBtn">Salvar avaliação</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="foot">
+    <div class="logo"><img src="data:image/png;base64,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" alt="tv1" class="logo-img"></div>
+    <div class="foot-note">Ecossistema de freelancers · uso interno</div>
+  </div>
+</div>
+
+<script>
+const CRITERIA = [
+  {key:'tecnica',   name:'Qualidade técnica',            weight:0.25},
+  {key:'prazos',    name:'Cumprimento de prazos',         weight:0.20},
+  {key:'postura',   name:'Postura e comunicação',         weight:0.20},
+  {key:'autonomia', name:'Autonomia e organização',       weight:0.15},
+  {key:'cultura',   name:'Aderência à cultura TV1',       weight:0.10},
+  {key:'custo',     name:'Custo-benefício',               weight:0.10},
+];
+const SCALE_LABELS = {
+  1:'Não recomendo',
+  2:'Abaixo do esperado',
+  3:'Dentro do esperado',
+  4:'Acima do esperado',
+  5:'Excepcional',
+};
+
+function decisionFor(score){
+  if(score >= 4.0) return {label:'Manter ativo', color:'var(--manter)'};
+  return {label:'Bloquear', color:'var(--bloquear)'};
+}
+
+// ---------- Build fader channels ----------
+const channelsEl = document.getElementById('channels');
+const values = {};
+CRITERIA.forEach(c=>{
+  values[c.key] = 3;
+  const wrap = document.createElement('div');
+  wrap.className = 'channel';
+  wrap.innerHTML = `
+    <div class="ch-weight">peso ${Math.round(c.weight*100)}%</div>
+    <div class="ch-name">${c.name}</div>
+    <div class="ch-value" id="val-${c.key}">3</div>
+    <div class="fader-track">
+      <input type="range" min="1" max="5" step="1" value="3" id="range-${c.key}">
+    </div>
+    <div class="ch-caption" id="cap-${c.key}">${SCALE_LABELS[3]}</div>
+  `;
+  channelsEl.appendChild(wrap);
+});
+
+function recompute(){
+  let score = 0;
+  CRITERIA.forEach(c=>{ score += values[c.key]*c.weight; });
+  score = Math.round(score*100)/100;
+  document.getElementById('scoreNum').textContent = score.toFixed(2);
+  document.getElementById('meterFill').style.width = ((score-1)/4*100)+'%';
+  const d = decisionFor(score);
+  document.getElementById('decisionLabel').textContent = d.label;
+  document.getElementById('decisionDot').style.background = d.color;
+  document.getElementById('blockWarning').classList.toggle('show', score < 4.0);
+  return score;
+}
+
+CRITERIA.forEach(c=>{
+  const input = document.getElementById(`range-${c.key}`);
+  input.addEventListener('input', ()=>{
+    const v = parseInt(input.value,10);
+    values[c.key] = v;
+    document.getElementById(`val-${c.key}`).textContent = v;
+    document.getElementById(`cap-${c.key}`).textContent = SCALE_LABELS[v];
+    recompute();
+  });
+});
+recompute();
+
+document.getElementById('f-data').valueAsDate = new Date();
+
+// ---------- Config panel (Power Automate URL) ----------
+const CONFIG_KEY = 'config_power_automate_url_tv1';
+const configToggle = document.getElementById('configToggle');
+const configPanel = document.getElementById('configPanel');
+const flowUrlInput = document.getElementById('flowUrlInput');
+const configStatus = document.getElementById('configStatus');
+let flowUrl = '';
+
+configToggle.addEventListener('click', ()=>{
+  configPanel.classList.toggle('open');
+});
+
+async function loadFlowUrl(){
+  try{
+    const res = await window.storage.get(CONFIG_KEY, true);
+    if(res && res.value){
+      flowUrl = res.value;
+      flowUrlInput.value = flowUrl;
+      configStatus.textContent = 'Integração ativa — avaliações também são enviadas ao Power Automate.';
+    }
+  }catch(e){
+    // key doesn't exist yet, that's fine
+  }
+}
+loadFlowUrl();
+
+document.getElementById('saveFlowUrl').addEventListener('click', async ()=>{
+  const val = flowUrlInput.value.trim();
+  if(!val){ return; }
+  try{
+    await window.storage.set(CONFIG_KEY, val, true);
+    flowUrl = val;
+    configStatus.textContent = 'Integração ativa — avaliações também são enviadas ao Power Automate.';
+  }catch(e){
+    configStatus.textContent = 'Não foi possível salvar a URL agora. Tente novamente.';
+  }
+});
+
+async function sendToPowerAutomate(entry){
+  if(!flowUrl) return;
+  try{
+    // Content-Type text/plain evita o preflight CORS que o gatilho HTTP do
+    // Power Automate normalmente não responde. O fluxo deve fazer o parse do
+    // corpo como JSON independentemente do cabeçalho.
+    await fetch(flowUrl, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify(entry)
+    });
+  }catch(e){
+    console.error('Falha ao enviar para o Power Automate', e);
+  }
+}
+
+// ---------- Storage (histórico local, compartilhado entre avaliadores) ----------
+const STORAGE_KEY = 'avaliacoes_freelas_tv1';
+
+async function loadAll(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, true);
+    return res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    return [];
+  }
+}
+async function saveAll(list){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(list), true);
+    return true;
+  }catch(e){
+    console.error('Erro ao salvar', e);
+    return false;
+  }
+}
+
+let allEvals = [];
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.getElementById('submitBtn').addEventListener('click', async ()=>{
+  const freelancer = document.getElementById('f-nome').value.trim();
+  const avaliador = document.getElementById('f-avaliador').value.trim();
+  const comentario = document.getElementById('f-comentario').value.trim();
+  if(!freelancer || !avaliador){
+    alert('Preencha ao menos o nome do freelancer e o avaliador antes de salvar.');
+    return;
+  }
+  if(!comentario){
+    alert('O campo Observações é obrigatório — descreva o contexto da avaliação antes de salvar.');
+    document.getElementById('f-comentario').focus();
+    return;
+  }
+  const score = recompute();
+  const entry = {
+    id: Date.now(),
+    freelancer,
+    funcao: document.getElementById('f-funcao').value.trim(),
+    projeto: document.getElementById('f-projeto').value.trim(),
+    avaliador,
+    data: document.getElementById('f-data').value,
+    criterios: {...values},
+    nota: score,
+    decisao: decisionFor(score).label,
+    comentario,
+  };
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Salvando...';
+
+  allEvals = await loadAll();
+  allEvals.push(entry);
+  const ok = await saveAll(allEvals);
+  await sendToPowerAutomate(entry);
+
+  btn.disabled = false;
+  btn.textContent = 'Salvar avaliação';
+
+  if(ok){
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), 2500);
+
+    document.getElementById('f-nome').value='';
+    document.getElementById('f-funcao').value='';
+    document.getElementById('f-projeto').value='';
+    document.getElementById('f-comentario').value='';
+    CRITERIA.forEach(c=>{
+      values[c.key]=3;
+      document.getElementById(`range-${c.key}`).value=3;
+      document.getElementById(`val-${c.key}`).textContent=3;
+      document.getElementById(`cap-${c.key}`).textContent=SCALE_LABELS[3];
+    });
+    recompute();
+  } else {
+    alert('Não foi possível salvar agora. Tente novamente.');
+  }
+});
+</script>
+</body>
+</html>
